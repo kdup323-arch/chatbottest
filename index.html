@@ -62,10 +62,12 @@
   .fit .pick{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--sub);cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:3px 10px 3px 4px}
   .fit .pick input{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer}
   .fit .pick.on{border-color:var(--act);color:var(--ink)}
-  /* 설명은 그 스위치 바로 아래에 붙인다(따로 모아 두면 어느 스위치 설명인지 찾기 힘들다) */
-  .fit .tipg{flex-direction:column;align-items:flex-start;gap:5px;max-width:330px}
-  .fit .tipg .row{display:flex;align-items:center;gap:6px}
-  .fit .tipg small{font-size:12.5px;font-weight:400;line-height:1.5;color:var(--sub)}
+  /* 설명은 그 스위치 옆 '?'에 올리거나 누르면 바로 아래에 뜬다(막대 높이는 한 줄 그대로) */
+  .fit .tipg{position:relative}
+  .fit .tipg .q{width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--sub);font-size:12px;font-weight:700;line-height:1;cursor:help}
+  .fit .tipg .q:hover,.fit .tipg .q:focus-visible{color:var(--ink);border-color:var(--sub)}
+  .fit .tipg small{position:absolute;left:0;top:calc(100% + 8px);z-index:30;width:280px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 28px -12px rgba(0,0,0,.45);font-size:12.5px;font-weight:400;line-height:1.55;color:var(--ink);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .15s ease,transform .15s ease}
+  .fit .tipg:hover small,.fit .tipg:focus-within small{opacity:1;transform:none}
   main.phone{display:grid;place-items:center;background:var(--bg);padding:20px 16px;overflow:auto}
   main.phone iframe{position:relative;inset:auto;width:390px;max-width:100%;height:min(780px,100%);border:10px solid #15202B;border-radius:34px;box-shadow:0 20px 50px -24px rgba(0,0,0,.5)}
   @media (max-width:600px){header{padding:10px 16px 0}nav{margin:0 -16px;padding:0 16px}.top p{display:none}.mine ol{font-size:13.5px}}
@@ -93,10 +95,10 @@
       세로 <button type="button" class="sm" data-d="h:-40" aria-label="세로 줄이기">↓</button><span class="num" id="hNum">-</span><button type="button" class="sm" data-d="h:40" aria-label="세로 늘리기">↑</button></div>
     <div class="grp" id="colGrp">색 <span class="sw" id="swatches"></span><label class="pick" title="다른 색 고르기"><input type="color" id="cPick" aria-label="다른 색 고르기"><span>다른 색</span></label></div>
     <div class="grp">디자인 <span class="seg"><button type="button" data-theme="">기본</button><button type="button" data-theme="light">밝게</button><button type="button" data-theme="ink">진하게</button><button type="button" data-theme="line">단정하게</button><button type="button" data-theme="soft">부드럽게</button></span></div>
-    <div class="grp tipg"><span class="row">문의서 크게 보기 <span class="seg"><button type="button" data-fbig="1">켜기</button><button type="button" data-fbig="0">끄기</button></span></span>
-      <small>문의서를 좁은 채팅창 대신 화면 가운데 큰 창으로 열어요. 항목이 많아도 한눈에 보여요.</small></div>
-    <div class="grp tipg"><span class="row">처음부터 열어 두기 <span class="seg"><button type="button" data-auto="1">켜기</button><button type="button" data-auto="0">끄기</button></span></span>
-      <small>손님이 들어오자마자 채팅창이 열려 있어요. 휴대폰에서는 화면을 가리지 않게 버튼만 보여요.</small></div>
+    <div class="grp tipg">문의서 크게 보기 <button type="button" class="q" aria-label="문의서 크게 보기 설명" aria-describedby="tipFbig">?</button><span class="seg"><button type="button" data-fbig="1">켜기</button><button type="button" data-fbig="0">끄기</button></span>
+      <small role="tooltip" id="tipFbig">문의서를 좁은 채팅창 대신 화면 가운데 큰 창으로 열어요. 항목이 많아도 한눈에 보여요.</small></div>
+    <div class="grp tipg">처음부터 열어 두기 <button type="button" class="q" aria-label="처음부터 열어 두기 설명" aria-describedby="tipAuto">?</button><span class="seg"><button type="button" data-auto="1">켜기</button><button type="button" data-auto="0">끄기</button></span>
+      <small role="tooltip" id="tipAuto">손님이 들어오자마자 채팅창이 열려 있어요. 휴대폰에서는 화면을 가리지 않게 버튼만 보여요.</small></div>
     <div class="done"><span class="say" id="say" role="status"></span><button type="button" class="go" id="confirm">이 모양으로 확정</button></div>
   </div>
   <nav role="tablist" aria-label="예시 홈페이지" id="tabs"></nav>
@@ -309,7 +311,7 @@ function setupFit(brand) {
   setInterval(function () { var w = widget(); if (w && st.view === "pc") { var s = w.size(); if (s[0] > 0 && s[1] > 0 && (s[0] !== st.w || s[1] !== st.h)) { st.w = s[0]; st.h = s[1]; draw(); } } }, 600);
   document.getElementById("cPick").addEventListener("input", function (e) { st.color = e.target.value.toUpperCase(); paintColor(); say.className = "say"; say.textContent = ""; draw(); });
   fit.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b || b.disabled) return;
+    var b = e.target.closest("button"); if (!b || b.disabled || b.classList.contains("q")) return;     /* '?'는 설명만 연다 */
     if (b.dataset.view) { st.view = b.dataset.view; stage.classList.toggle("phone", st.view === "phone"); setTimeout(apply, 150); }
     else if (b.dataset.pos) { st.pos = b.dataset.pos; apply(); }
     else if (b.dataset.col) { st.color = b.dataset.col; paintColor(); }
