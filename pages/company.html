@@ -20,7 +20,7 @@
 <script>
 (function () {
   var q = new URLSearchParams(location.search), tid = q.get("t");
-  var server = q.get("s") || "https://inquiry-desk-production-aaa6e4ea.up.railway.app";
+  var server = q.get("s") || "https://rfq.bokcompany.com";
   if (!tid) return;
   fetch(server + "/api/t/" + encodeURIComponent(tid) + "/public").then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
     if (!c) return;

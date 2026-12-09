@@ -2,7 +2,7 @@
    실제 고객 홈페이지에 넣는 코드와 똑같은 한 줄이다. */
 (function () {
   var q = new URLSearchParams(location.search), tid = q.get("t");
-  var server = q.get("s") || "https://inquiry-desk-production-aaa6e4ea.up.railway.app";
+  var server = q.get("s") || "https://rfq.bokcompany.com";
   if (!/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(server) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(server)) return;
   if (!tid) {
     var hint = document.createElement("div");
