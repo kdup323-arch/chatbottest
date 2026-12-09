@@ -62,10 +62,10 @@
   .fit .pick{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--sub);cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:3px 10px 3px 4px}
   .fit .pick input{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer}
   .fit .pick.on{border-color:var(--act);color:var(--ink)}
-  .fit .tips{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;margin:0}
-  .fit .tips p{margin:0;font-size:13px;line-height:1.55;color:var(--sub)}
-  .fit .tips b{color:var(--ink);margin-right:6px}
-  @media (max-width:760px){.fit .tips{grid-template-columns:1fr}}
+  /* 설명은 그 스위치 바로 아래에 붙인다(따로 모아 두면 어느 스위치 설명인지 찾기 힘들다) */
+  .fit .tipg{flex-direction:column;align-items:flex-start;gap:5px;max-width:330px}
+  .fit .tipg .row{display:flex;align-items:center;gap:6px}
+  .fit .tipg small{font-size:12.5px;font-weight:400;line-height:1.5;color:var(--sub)}
   main.phone{display:grid;place-items:center;background:var(--bg);padding:20px 16px;overflow:auto}
   main.phone iframe{position:relative;inset:auto;width:390px;max-width:100%;height:min(780px,100%);border:10px solid #15202B;border-radius:34px;box-shadow:0 20px 50px -24px rgba(0,0,0,.5)}
   @media (max-width:600px){header{padding:10px 16px 0}nav{margin:0 -16px;padding:0 16px}.top p{display:none}.mine ol{font-size:13.5px}}
@@ -93,10 +93,10 @@
       세로 <button type="button" class="sm" data-d="h:-40" aria-label="세로 줄이기">↓</button><span class="num" id="hNum">-</span><button type="button" class="sm" data-d="h:40" aria-label="세로 늘리기">↑</button></div>
     <div class="grp" id="colGrp">색 <span class="sw" id="swatches"></span><label class="pick" title="다른 색 고르기"><input type="color" id="cPick" aria-label="다른 색 고르기"><span>다른 색</span></label></div>
     <div class="grp">디자인 <span class="seg"><button type="button" data-theme="">기본</button><button type="button" data-theme="light">밝게</button><button type="button" data-theme="ink">진하게</button><button type="button" data-theme="line">단정하게</button><button type="button" data-theme="soft">부드럽게</button></span></div>
-    <div class="grp">문의서 크게 보기 <span class="seg"><button type="button" data-fbig="1">켜기</button><button type="button" data-fbig="0">끄기</button></span></div>
-    <div class="grp">처음부터 열어 두기 <span class="seg"><button type="button" data-auto="1">켜기</button><button type="button" data-auto="0">끄기</button></span></div>
-    <div class="tips"><p><b>문의서 크게 보기</b> 문의서를 좁은 채팅창 안이 아니라 화면 가운데 큰 창으로 열어요. 항목이 많아도 한눈에 보여서 손님이 읽고 적기 편해요.</p>
-      <p><b>처음부터 열어 두기</b> 손님이 홈페이지에 들어오자마자 채팅창이 열려 있어요. 버튼을 찾지 않아도 바로 물어볼 수 있어서 문의로 이어지기 쉬워요. 휴대폰에서는 화면을 가리지 않게 버튼만 보여요.</p></div>
+    <div class="grp tipg"><span class="row">문의서 크게 보기 <span class="seg"><button type="button" data-fbig="1">켜기</button><button type="button" data-fbig="0">끄기</button></span></span>
+      <small>문의서를 좁은 채팅창 대신 화면 가운데 큰 창으로 열어요. 항목이 많아도 한눈에 보여요.</small></div>
+    <div class="grp tipg"><span class="row">처음부터 열어 두기 <span class="seg"><button type="button" data-auto="1">켜기</button><button type="button" data-auto="0">끄기</button></span></span>
+      <small>손님이 들어오자마자 채팅창이 열려 있어요. 휴대폰에서는 화면을 가리지 않게 버튼만 보여요.</small></div>
     <div class="done"><span class="say" id="say" role="status"></span><button type="button" class="go" id="confirm">이 모양으로 확정</button></div>
   </div>
   <nav role="tablist" aria-label="예시 홈페이지" id="tabs"></nav>
