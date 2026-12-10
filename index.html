@@ -71,6 +71,12 @@
   main.phone{display:grid;place-items:center;background:var(--bg);padding:20px 16px;overflow:auto}
   main.phone iframe{position:relative;inset:auto;width:390px;max-width:100%;height:min(780px,100%);border:10px solid #15202B;border-radius:34px;box-shadow:0 20px 50px -24px rgba(0,0,0,.5)}
   @media (max-width:600px){header{padding:10px 16px 0}nav{margin:0 -16px;padding:0 16px}.top p{display:none}.mine ol{font-size:13.5px}}
+  /* 들어올 때 빡 하고 뜨지 않게: 위 안내·모양 맞추기 막대·홈페이지 미리 보기가 나타날 때마다 제자리에서 스르륵(관리 화면과 같은 곡선) */
+  @keyframes softin{from{opacity:0;transform:translateY(3px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+  header>*:not([hidden]),#stage{animation:softin .5s cubic-bezier(.33,1,.68,1) both}
+  header>*:nth-child(2){animation-delay:.06s}header>*:nth-child(3){animation-delay:.12s}header>*:nth-child(4){animation-delay:.18s}header>*:nth-child(5){animation-delay:.24s}
+  #stage{animation-duration:.6s;animation-delay:.2s}
+  @media (prefers-reduced-motion:reduce){header>*,#stage{animation:none}}
 </style>
 </head>
 <body>
