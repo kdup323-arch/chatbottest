@@ -307,8 +307,43 @@ function setupFit(brand) {
   }
   frames.company.addEventListener("load", whenReady);
   whenReady();
+  /* 크기 손잡이 알려 주기: 처음엔 채팅창 모서리 손잡이가 노란 고리로 깜빡이고, 옆에 '여기를 끌어서 크기를 정해요' 말풍선.
+     한 번이라도 끌면 사라지고 이 회사는 다시 안 보인다(체험 페이지에서만. 손님 홈페이지에는 안 뜬다) */
+  var HINT_KEY = "rfq-grip-hint:" + MINE, hintOff = false;
+  try { hintOff = localStorage.getItem(HINT_KEY) === "1"; } catch (e) {}
+  function gripHint() {
+    var f = frames.company, d; try { d = f && f.contentDocument; } catch (e) { d = null; }
+    if (!d || !d.body) return;
+    var host = Array.prototype.filter.call(d.body.children, function (el) { return el.shadowRoot && el.shadowRoot.querySelector(".grip"); })[0];
+    if (!host) return;
+    var sr = host.shadowRoot, grip = sr.querySelector(".grip"), panel = sr.querySelector(".panel"), tip = sr.getElementById("gripTip");
+    var show = !hintOff && st.view === "pc" && panel && panel.classList.contains("on") && innerWidth > 480;
+    if (!sr.getElementById("gripHintCss")) {
+      var css = d.createElement("style"); css.id = "gripHintCss";
+      css.textContent = "#gripRing{position:fixed;z-index:2147483002;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2.5px solid #F5B400;box-shadow:0 0 0 3px rgba(245,180,0,.18);animation:gpulse 1.2s cubic-bezier(.23,1,.32,1) infinite;pointer-events:none}"
+        + "@keyframes gpulse{0%{opacity:.95;transform:scale(.55)}100%{opacity:0;transform:scale(1.5)}}"
+        + "#gripTip{position:fixed;z-index:2147483002;background:#17191C;color:#fff;font:600 13px/1.45 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;padding:9px 12px;border-radius:10px;box-shadow:0 10px 24px -12px rgba(0,0,0,.5);white-space:nowrap;pointer-events:none;animation:tipin .3s cubic-bezier(.23,1,.32,1) both}"
+        + "#gripTip small{display:block;font-weight:400;opacity:.75;font-size:12px}"
+        + "@keyframes tipin{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}"
+        + "@media(prefers-reduced-motion:reduce){#gripRing,#gripTip{animation:none}}";
+      sr.appendChild(css);
+      grip.addEventListener("pointerdown", function () {      /* 한 번 끌면 끝 */
+        hintOff = true; try { localStorage.setItem(HINT_KEY, "1"); } catch (e) {}
+        gripHint();
+      });
+    }
+    var ring = sr.getElementById("gripRing");      /* 채팅창 밖에 그려야 모서리에서 잘리지 않는다 */
+    if (!show) { if (tip) tip.remove(); if (ring) ring.remove(); return; }
+    if (!ring) { ring = d.createElement("div"); ring.id = "gripRing"; sr.appendChild(ring); }
+    if (!tip) { tip = d.createElement("div"); tip.id = "gripTip"; tip.innerHTML = "여기를 끌어서 채팅창 크기를 정해요<small>마음에 들면 위의 '이 모양으로 확정'을 눌러요</small>"; sr.appendChild(tip); }
+    var r = grip.getBoundingClientRect(), left = panel.classList.contains("left");
+    ring.style.left = (r.left + r.width / 2) + "px"; ring.style.top = (r.top + r.height / 2) + "px";
+    tip.style.top = Math.max(8, r.top - 4) + "px";
+    if (left) { tip.style.left = (r.right + 12) + "px"; tip.style.right = "auto"; }
+    else { tip.style.right = (d.documentElement.clientWidth - r.left + 12) + "px"; tip.style.left = "auto"; }
+  }
   /* 채팅창 모서리를 직접 끌어 바꾼 크기도 숫자에 반영한다 */
-  setInterval(function () { var w = widget(); if (w && st.view === "pc") { var s = w.size(); if (s[0] > 0 && s[1] > 0 && (s[0] !== st.w || s[1] !== st.h)) { st.w = s[0]; st.h = s[1]; draw(); } } }, 600);
+  setInterval(function () { var w = widget(); if (w && st.view === "pc") { var s = w.size(); if (s[0] > 0 && s[1] > 0 && (s[0] !== st.w || s[1] !== st.h)) { st.w = s[0]; st.h = s[1]; draw(); } } gripHint(); }, 600);
   document.getElementById("cPick").addEventListener("input", function (e) { st.color = e.target.value.toUpperCase(); paintColor(); say.className = "say"; say.textContent = ""; draw(); });
   fit.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || b.disabled || b.classList.contains("q")) return;     /* '?'는 설명만 연다 */
