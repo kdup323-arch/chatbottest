@@ -6,6 +6,14 @@
 <title>우리 회사 홈페이지 (체험용)</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="page.css">
+<style>
+.pic{display:flex;align-items:center;justify-content:center}
+.pic .mono{font-size:clamp(88px,12vw,148px);font-weight:800;color:rgba(255,255,255,.92);letter-spacing:-.04em;line-height:1}
+.pic .lineup{position:absolute;left:16px;right:16px;bottom:16px;background:rgba(255,255,255,.94);color:#1c2329;border-radius:10px;padding:12px 14px}
+.pic .lineup small{display:block;font-size:12px;font-weight:600;opacity:.6;margin-bottom:4px}
+.pic .lineup ul{margin:0;padding:0;list-style:none;display:grid;gap:2px;font-size:14px;font-weight:600}
+.card p{font-size:14px;line-height:1.6;opacity:.75;margin:0}
+</style>
 <style>:root{--a:#1F4FD8;--bg:#FFFFFF;--ink:#16212B;--card:#F2F5F8;--r:8px;--pic:linear-gradient(135deg,var(--a),#C9D3E0)}</style>
 </head>
 <body>
@@ -13,9 +21,9 @@
 <header class="bar"><div class="wrap"><a class="logo" href="#"><b id="ini">우</b><span id="nm">우리 회사</span></a><nav><a href="#">회사 소개</a><a href="#">제품</a><a href="#">문의</a></nav></div></header>
 <div class="hero"><div class="wrap">
   <div><small>체험용 홈페이지</small><h1 id="hd">우리 회사 홈페이지에 챗봇을 붙인 모습이에요</h1><p>오른쪽 아래 버튼을 눌러 손님처럼 물어보세요. 실제 홈페이지에도 이렇게 붙어요.</p><a class="btn" href="#">제품 보기</a><a class="btn ghost" href="#">문의하기</a></div>
-  <div class="pic" role="img" aria-label="회사 대표 사진 자리"><span>대표 사진 자리</span></div>
+  <div class="pic" aria-hidden="true"><b class="mono" id="mono">우</b><div class="lineup" id="lineup" hidden><small>제품군</small><ul id="lineupList"></ul></div></div>
 </div></div>
-<section><div class="wrap"><h2>제품</h2><p class="lead">실제 홈페이지에서는 이 자리에 제품 소개가 들어가요.</p><div class="cards"><div class="card"><h3>제품 1</h3><p>제품 설명 자리</p></div><div class="card"><h3>제품 2</h3><p>제품 설명 자리</p></div><div class="card"><h3>제품 3</h3><p>제품 설명 자리</p></div></div></div></section>
+<section id="prod" hidden><div class="wrap"><h2>제품</h2><p class="lead" id="prodLead">올린 자료에서 찾은 제품군이에요. 궁금한 점은 오른쪽 아래 버튼으로 물어보세요.</p><div class="cards" id="cards"></div></div></section>
 <footer><div class="wrap"><span id="ft">우리 회사</span><span>체험용 화면이라 손님에게는 보이지 않아요</span></div></footer>
 <script>
 (function () {
@@ -28,6 +36,22 @@
     document.getElementById("nm").textContent = name;
     document.getElementById("ft").textContent = name;
     document.getElementById("ini").textContent = name.charAt(0);
+    document.getElementById("mono").textContent = name.charAt(0);
+    /* 제품군: 회사가 만든 견적 문의서(제품군별)에서 이름과 한 줄 설명을 가져온다 */
+    var pickL = function (v) { return v && typeof v === "object" ? (v.ko || v[c.default_lang] || v.en || Object.values(v)[0] || "") : (v || ""); };
+    var fams = (c.forms || []).map(function (f) {
+      var nm = (f.card && pickL(f.card)) || f.family || pickL(f.title).replace(/\s*(견적\s*)?(문의서|문의)\s*$/, "");
+      var about = String(pickL(f.intro) || "").split(/(?<=[.。!?])\s/)[0];
+      return { nm: String(nm || "").trim(), about: about.trim() };
+    }).filter(function (x) { return x.nm; }).slice(0, 6);
+    if (fams.length) {
+      var esc = function (t) { return String(t).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); };
+      document.getElementById("lineupList").innerHTML = fams.slice(0, 4).map(function (x) { return "<li>" + esc(x.nm) + "</li>"; }).join("");
+      document.getElementById("lineup").hidden = false;
+      document.getElementById("cards").innerHTML = fams.map(function (x) { return '<div class="card"><h3>' + esc(x.nm) + "</h3>" + (x.about ? "<p>" + esc(x.about) + "</p>" : "") + "</div>"; }).join("");
+      document.getElementById("prodLead").textContent = name + "의 제품군이에요. 궁금한 점은 오른쪽 아래 버튼으로 물어보세요.";
+      document.getElementById("prod").hidden = false;
+    }
     document.title = name + " (체험용)";
     var col = c.brand && c.brand.color;
     if (/^#[0-9a-f]{6}$/i.test(col || "")) document.documentElement.style.setProperty("--a", col);
